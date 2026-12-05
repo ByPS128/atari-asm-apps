@@ -88,7 +88,7 @@ jejich mapování na klávesnici počítače záleží na emulátoru.
   +2 za buňku hard dropu. Bonus za řady naskakuje postupně a rovnoměrně během
   blikání (24 snímků), na konci sedí přesně. Stejně naskakuje bonus za
   dokončený level (1000 × level, 48 snímků), ten navíc pípá: každý třetí
-  snímek jeden snímek tónu ~960 Hz, jako napočet v Ghostbusters.
+  snímek jeden snímek tónu ~930 Hz, jako napočet v Ghostbusters.
 - **Game over** – když nový kus nemá kam spawnout: sestupný zvuk, studna se
   odspodu zaplní, čeká se na FIRE, nahoru, mezerník nebo START (platí i
   klávesové ekvivalenty). ESC vrací do menu; demo se vrátí samo.
@@ -130,14 +130,19 @@ python test_game.py              # herni stavy a obrazovky
 python test_piece_pm.py          # barvy a tvary P2/P3, NEXT, AI, start nove hry
 python test_ui.py                # HELP, blikani pauzy, animace skore
 python test_irq.py               # preruseni pri kresleni HELP
+python test_spec.py              # datove tabulky v SPEC.md = data ve hre
 ```
 
 - `test_game.py` prochází menu, HELP, EASY, dokončení levelu, ADVANCED,
   EXPERT, pauzu, ESC, game over a demo. Kontroluje herní stavy, soulad studny
   s obrazovkou a návraty z obrazovek. Ukládá `out_n_*.png` včetně přehledu
   `out_n_sheet.png` do pracovního adresáře; obrázky doplňují kontroly.
-- Čtyři herní testy (`test_game.py`, `test_piece_pm.py`, `test_ui.py`,
-  `test_irq.py`) při úspěchu vypíšou `ALL OK` a vrátí 0, při nesplněné
+- `test_spec.py` porovná datové tabulky v `SPEC.md` (přílohy A–F, klávesy,
+  barvy dílků, duha titulku, pípání napočtu) s daty v přeloženém `tetris.xex`
+  a sloupce textů úvodu a menu se zdrojem. Rozvržení herní obrazovky
+  ani přejímací scénáře nekontroluje.
+- Herní testy (`test_game.py`, `test_piece_pm.py`, `test_ui.py`, `test_irq.py`)
+  a `test_spec.py` při úspěchu vypíšou `ALL OK` a vrátí 0, při nesplněné
   podmínce skončí chybou.
 - `audit_tetris.py` provádí cílené kontroly kolizí, mazání řad, struktur,
   ochrany paměti při VBI, úplných zvukových sekvencí, omezených kroků AI,

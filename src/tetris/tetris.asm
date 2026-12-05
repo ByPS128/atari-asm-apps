@@ -177,7 +177,7 @@ SFX_MENU   = 9
 SFX_SELECT = 10
 SFX_PAUSE  = 11
 SFX_NOROT  = 12
-BEEP_F     = $21           ; pipani napoctu bonusu (~960 Hz), 1 snimek ton + 2 ticho
+BEEP_F     = $21           ; pipani napoctu bonusu (~930 Hz na PAL), 1 snimek ton + 2 ticho
 BEEP_C     = $A8
 
 ; ---------------------------------------------------------------------

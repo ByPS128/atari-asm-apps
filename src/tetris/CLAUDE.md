@@ -16,7 +16,8 @@ autorita; při rozporu ověř jeho chování a oprav dokumentaci.
 - Každý fakt piš na úrovni souboru podle tabulky: hru z pohledu hráče do README,
   technické detaily (rutiny, registry, adresy) do HANDOFF, do CLAUDE.md jen
   pravidla. Technické detaily nekopíruj do README a popis hry do CLAUDE.md,
-  odkaž na ně. `SPEC.md` je samostatný a své texty i tabulky drží sám.
+  odkaž na ně. `SPEC.md` je samostatný a své texty i tabulky drží sám; shodu
+  jeho datových tabulek s kódem hlídá `tools/test_spec.py`.
 - Změna chování se proto obvykle týká README i HANDOFF. Při změně chování,
   ovládání, vzhledu, herních tabulek nebo buildu najdi v rámci stejné práce
   hledáním všechna místa, kde je měněný fakt popsaný (README, HANDOFF,
@@ -49,12 +50,13 @@ Příkazy buildu a testů, co který test kontroluje a model harnessu popisuje
   (`mads tetris.asm -o:tetris.xex -t:tetris.lab` nebo `./make.bat`).
   Harness sám nepřekládá a staré výstupy neověřují nový kód.
 - Po každé změně kódu (hra, build i harness) spusť z `tools` `test_game.py`.
-  Po změně hry spusť také `test_piece_pm.py`, `test_ui.py` a `test_irq.py`
-  a z `src/tetris` audit `python tools/audit_tetris.py` (včetně DEV
+  Po změně hry spusť také `test_piece_pm.py`, `test_ui.py`, `test_irq.py`
+  a `test_spec.py` a z `src/tetris` audit `python tools/audit_tetris.py` (včetně DEV
   a zvukového sekvenceru). Po změně vzhledu zkontroluj také relevantní obrázky
   `out_n_*.png`. Audit není náhradou za všechny přejímací scénáře.
 - Opravu nálezu zapiš do ADR a zachovej odpovídající regresní ověření.
-- Po změně buildu spusť `python tools/test_build.py`.
+- Po změně buildu spusť `python tools/test_build.py`, po změně `SPEC.md`
+  z `tools` `python test_spec.py`.
 - Harness nenahrazuje kontrolu obrazu, zvuku a časování na Atari nebo
   v plném emulátoru (postup je v kořenovém `CLAUDE.md`). Hra počítá s PAL 50 Hz.
 - `tools/emu.py` a `tools/cpu6502.py` využívá i `../snake/test_snake.py`.

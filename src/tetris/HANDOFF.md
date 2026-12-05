@@ -137,8 +137,9 @@ ESC z obou vrací přímo do menu.
   přesně.
   `ScoreLines` po odstranění řad aktualizuje jen počítadla řad a `ValuesDirty`;
   `AddScore` příznak nastavuje při každém přírůstku. `ScoreFlush` doplatí zbytek.
-  Jen levelový bonus pípá: `ScoreTick` zapisuje `$21/$A8` (~960 Hz) na kanál 0,
-  jeden snímek tónu každé tři snímky, na konci jej umlčí.
+  Jen levelový bonus pípá: `ScoreTick` zapisuje `$21/$A8` na kanál 0,
+  jeden snímek tónu každé tři snímky, na konci jej umlčí. Při `AUDCTL=0`
+  (hodiny 64 kHz) je to čistý tón 63 337 / (2 × 34) ≈ 931 Hz na PAL.
 - `GameOverSeq` zaplní studnu odspodu a čeká na FIRE, nahoru, hard drop nebo
   START; ESC hru opustí. Demo po zaplnění čeká 150 snímků a vrátí se samo.
   Game over nepřepíná pauzu; dokončení levelu při pauze drží odpočet i stav

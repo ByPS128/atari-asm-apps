@@ -382,7 +382,7 @@ OVER při game over, MENU při posunu menu/změně hodnot, SELECT při potvrzen�
 a PAUSE při přepnutí pauzy.
 
 Napočet levelového bonusu používá kanál 0 přímo z herní smyčky: AUDF=`$21`,
-AUDC=`$A8` (přibližně 960 Hz). Každý třetí aktivní snímek jeden snímek tónu,
+AUDC=`$A8` (přibližně 930 Hz na PAL). Každý třetí aktivní snímek jeden snímek tónu,
 mezitím dva snímky ticho. Při doplacení bonusu, pauze a návratu do menu
 kanál umlčet. Tento zvuk není další sekvencí z přílohy D.
 
@@ -420,7 +420,9 @@ kontroluje herní stavy a vykreslenou studnu a ukládá obraz. `tools/audit_tetr
 přidává cílené aserce pravidel, přerušení, zvukových dat a DEV, `tools/test_build.py`
 ověřuje řízení buildu. `test_piece_pm.py` kontroluje P2/P3, `test_ui.py`
 HELP/blikání/skóre, `test_irq.py` HELP při častých VBI. Samotný úspěch těchto skriptů neověřuje například
-skutečný zvuk POKEY a celý obraz na fyzickém Atari.
+skutečný zvuk POKEY a celý obraz na fyzickém Atari. `test_spec.py` hlídá, že datové
+tabulky tohoto zadání (přílohy A–F, klávesy, barvy dílků, duha, pípání) odpovídají
+referenčnímu zdroji.
 
 | ID | Příprava a akce | Očekávaný výsledek |
 |---|---|---|
