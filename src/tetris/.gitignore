@@ -2,5 +2,6 @@
 *.adf
 *.xex
 *.bak
-tools/out*.png
+out*.png
+out*.wav
 tools/__pycache__/

@@ -11,10 +11,12 @@
 ;  - Menu (START GAME / ABOUT), hra, obrazovka GAME OVER.
 ;  - Graphics 0 (ANTIC mode 2) s vlastnim display listem, vlastni VBI
 ;    (citac snimku, barvy, zvuk). OS shadow registry se nepouzivaji,
-;    vsechno se cte primo z HW (PORTA, TRIG0, KBCODE/SKSTAT) - diky tomu
-;    hra bezi i v headless harnessu ../tetris/tools/emu.py (bez OS).
-;  - Hraci plocha 40x24: radek 0 = skore, radky 1-23 = ohrada (inverzni
-;    mezera), uvnitr 38x21 policek. Had se kresli inkrementalne (smaze se
+;    vsechno se cte primo z HW (PORTA, TRIG0, CONSOL, KBCODE/SKSTAT) -
+;    diky tomu hra bezi i v headless harnessu ../tetris/tools/emu.py.
+;  - Na OS ale stoji: VBI instaluje pres vektor VVBLKI, vraci se pres
+;    XITVBV a font kopiruje z ROM ($E000); harness tyto casti nahrazuje.
+;  - Hraci plocha 40x24: radek 0 = skore, radky 1-23 = ohrada z ramecovych
+;    znaku ROM, uvnitr 38x21 policek. Had se kresli inkrementalne (smaze se
 ;    ocas, prikresli hlava), kolize se detekuji ctenim videopameti.
 ;  - Rychlost roste s kazdym tretim sezranym jablkem (SPEED_STEP).
 ;

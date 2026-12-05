@@ -122,8 +122,7 @@ V `design/` (vlastní `make.bat`): `design.asm` (GTIA 10), `design2.asm` (mode 4
 vzor rozvržení); `design4.asm` ukazuje barevnou aktivní kostku a NEXT.
 Jsou to samostatné statické mockupy.
 Technická předávka podle současného zdroje je v [HANDOFF.md](HANDOFF.md).
-Aktuální instrukce pro práci v projektu jsou v [AGENTS.md](AGENTS.md).
-[CLAUDE.md](CLAUDE.md) na ně odkazuje, aby se pokyny nerozcházely.
+Aktuální instrukce pro práci v projektu jsou v [CLAUDE.md](CLAUDE.md).
 
 ## Testovací harness (`tools/`)
 
@@ -153,7 +152,7 @@ při nesplněné podmínce skončí chybou. Obrázky doplňují tyto kontroly.
 Vývojářský režim ověřuje `audit_tetris.py`. Pro jeho skriptované zapnutí nastav
 `m.set_consol(option=True)` ještě před prvním `m.run(...)` a pak OPTION uvolni.
 
-Generované `*.xex`, `*.lst`, `*.lab` a `tools/out*.png` jsou ignorované Gitem.
+Generované `*.xex`, `*.lst`, `*.lab` a výstupy testů `out*.png` a `out*.wav` jsou ignorované Gitem.
 Harness používá také sousední Snake (`../snake/test_snake.py`); při změně
 sdíleného emulátoru zohledni i jeho testy.
 

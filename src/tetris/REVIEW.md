@@ -3,7 +3,7 @@
 Revize vznikla ve větvi `feature/tetris-current-review-fixes`: slučuje
 `origin/main` na `199b92c` s dosavadními opravami z `ebe0654`.
 Barevná hra, novější HELP a animované skóre jsou zachované. Zdrojový kód
-je autorita; README, HANDOFF, AGENTS a SPEC popisují tento spojený stav.
+je autorita; README, HANDOFF, CLAUDE.md a SPEC popisují tento spojený stav.
 
 ## Příčina návratu ke starému vzhledu
 
@@ -29,7 +29,7 @@ strom Tetrisu v `199b92c` odpovídal poslední barevné větvi na `5bb129b`.
 Paleta `tools/DefaultPAL.pal` zůstala beze změny. `PieceCol` používá původní
 hodnoty `$9A,$EE,$48,$B8,$34,$76,$1A`. Předchozí audit nesprávně prezentoval
 pád HELP jako nový nález aktuální hry: novější historie už tuto chybu opravila.
-Pokyny v AGENTS nyní vyžadují kontrolu větví a upstreamu před zahájením oprav.
+Pokyny v CLAUDE.md nyní vyžadují kontrolu větví a upstreamu před zahájením oprav.
 
 ## Opravy a řešení souběhu s novější hrou
 

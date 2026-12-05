@@ -10,8 +10,10 @@ make.bat            ; = mads snake.asm -o:snake.xex -t:snake.lab
 ```
 
 Výsledek `snake.xex` spustíš v libovolném emulátoru (Altirra, atari800) nebo na
-reálném stroji přes loader. Hra nepoužívá OS (vlastní display list, VBI, přímé
-čtení hardwaru), takže funguje s BASICem i bez něj.
+reálném stroji přes loader. Hra má vlastní display list a VBI a čte hardware přímo,
+ale stojí na OS: VBI instaluje přes vektor `VVBLKI`, vrací se přes `XITVBV` a font
+kopíruje z ROM (`$E000`). Kód, obrazovka, font i PMG leží v `$2000–$3FFF`, takže
+nekolidují s ROM BASICu.
 
 ## Ovládání
 
@@ -34,16 +36,18 @@ reálném stroji přes loader. Hra nepoužívá OS (vlastní display list, VBI, 
 - **Kolize** – náraz do ohrady nebo do vlastního těla; detekuje se čtením
   videopaměti na políčku nové hlavy (had se kreslí inkrementálně: smaže se ocas,
   přikreslí hlava, stará hlava se přebarví na tělo).
-- **GAME OVER** – tmavě šedé pozadí, nápis a čekání na FIRE / RETURN; skóre zůstává
-  vidět.
+- **GAME OVER** – tmavě šedé pozadí, nápis a čekání na FIRE / RETURN / MEZERNÍK nebo
+  ESC, pak návrat do menu; skóre zůstává vidět.
 ## Grafika a zvuk
 
 - **Had z vlastní znakové sady.** Při startu se ROM font zkopíruje do RAM (`FONT`) a
-  od interního kódu `$60` se přepíše 15 glyfy ze `snake_font.inc`: tělo vodorovné a
-  svislé, 4 rohy, 4 hlavy (s očima) a 4 špičky ocasu podle směru, jablko. Tělo je 6 px
+  od interního kódu `$60` se přepíše 16 glyfy ze `snake_font.inc`: tělo vodorovné a
+  svislé, 4 rohy, 4 hlavy (s očima) a 4 špičky ocasu podle směru, jablko a hlava
+  se zavřenýma očima (mrknutí na ABOUT). Tělo je 6 px
   silné s 1px okrajem, takže rovnoběžné segmenty ve vedlejších sloupcích nesplývají
-  a v zatáčkách na sebe rohy navazují. Glyfy generuje `gen_font.py` (jeden vzor,
-  zbytek rotací a zrcadlením) – úprava vzhledu = úprava vzoru a `python gen_font.py`.
+  a v zatáčkách na sebe rohy navazují. Glyfy generuje `gen_font.py` (pět základních
+  vzorů: tělo, roh, hlava, ocas a jablko; směrové varianty rotací a zrcadlením,
+  mrknutí úpravou očí) – úprava vzhledu = úprava vzoru a `python gen_font.py`.
 - **Směr každého segmentu** se drží v poli `SegDir` (směr, kterým segment přijel).
   Tělo = `BodyTab[in*4+out]` (rovně, nebo roh spojující vstupní a výstupní stranu),
   hlava = `HeadTab[dir]`, ocas = `TailTab[směr k dalšímu segmentu]`.
@@ -74,10 +78,10 @@ reálném stroji přes loader. Hra nepoužívá OS (vlastní display list, VBI, 
 python test_snake.py
 ```
 
-Skript řídí hru v headless harnessu `../tetris/tools/emu.py` (6502 + ANTIC/GTIA/POKEY
-bez OS): projde menu, ABOUT, rozjede hru, otestuje ignorování otočky, dojede
+Skript řídí hru v headless harnessu `../tetris/tools/emu.py` (6502 + ANTIC/GTIA/POKEY;
+z OS nahrazuje jen obsluhu přerušení a ROM font): projde menu, ABOUT, rozjede hru, otestuje ignorování otočky, dojede
 k jablku, ověří zvuky, rohy v zatáčce a v U, pauzu, narazí do zdi a vrátí se přes GAME OVER do menu. Ukládá `out_menu.png`,
-`out_game.png`, `out_over.png`. Potřebuje přeložený `snake.xex` a `snake.lab`
+`out_u.png`, `out_game.png`, `out_over.png`. Potřebuje přeložený `snake.xex` a `snake.lab`
 (tabulku labelů z `mads -t:`).
 
 ## Historie

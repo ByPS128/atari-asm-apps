@@ -2,7 +2,7 @@
 
 Stav ověřený podle `tetris.asm` dne 11. 9. 2026. Zdrojový kód je autorita;
 tento dokument popisuje jeho současnou implementaci. Pravidla práce jsou
-v [AGENTS.md](AGENTS.md), ovládání a build v [README.md](README.md).
+v [CLAUDE.md](CLAUDE.md), ovládání a build v [README.md](README.md).
 [SPEC.md](SPEC.md) převádí implementaci do zadání pro obdobnou novou hru
 a obsahuje úplné tabulky dílků, struktur, rychlostí, cílů a zvuků.
 
