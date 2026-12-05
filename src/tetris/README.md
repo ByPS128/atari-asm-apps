@@ -4,9 +4,15 @@ Klasický Tetris v 6502 assembleru pro Atari 800XL/XE, inspirovaný amigáckým
 *Tetris Pro* (Logic Systems, 1993): každý level má cíl v řádcích a rychlost,
 ve vyšších obtížnostech začíná se startovními strukturami cihel ve studně.
 
-[SPEC.md](SPEC.md) obsahuje zadání odvozené ze současného zdroje pro vytvoření
-funkčně a vzhledově podobné hry: pravidla, rozvržení, časování, kompletní
-tabulky dílků, levelů, struktur a zvuků i přejímací scénáře.
+Další dokumenty:
+
+- [HANDOFF.md](HANDOFF.md): technický popis implementace (paměť, obrazovka,
+  PMG, herní jádro, AI, zvuk, přerušení a vazba na OS).
+- [SPEC.md](SPEC.md): zadání odvozené ze současného zdroje pro vytvoření
+  funkčně a vzhledově podobné hry: pravidla, rozvržení, časování, kompletní
+  tabulky dílků, levelů, struktur a zvuků i přejímací scénáře.
+- [docs/ADR](docs/ADR): rozhodnutí a opravy, jeden soubor na přírůstek.
+- [CLAUDE.md](CLAUDE.md): pravidla práce v projektu.
 
 ## Build
 
@@ -25,10 +31,9 @@ pracují ve svém adresáři a po první chybě končí s nenulovým návratový
 Po změně větve vždy znovu sestav hru — Git ignorované XEX a labely neobnovuje.
 
 Výsledek `tetris.xex` je určen pro Atari XL/XE s OS ROM, načtený XEX loaderem
-na skutečném stroji nebo v emulátoru. Hra přímo řídí grafiku, zvuk a vstupy,
-ale používá OS vektory `VVBLKI`/`VDSLST`, návrat přes `XITVBV` a znakový font
-z ROM na `$E000`. BASIC nevyužívá. Časování je navrženo pro PAL (50 Hz);
-harness nepotvrzuje kompatibilitu všech konfigurací emulátorů ani NTSC.
+na skutečném stroji nebo v emulátoru; BASIC nevyužívá. Časování je navrženo
+pro PAL (50 Hz), detekci PAL/NTSC hra nemá. Co hra z OS používá, popisuje
+HANDOFF (sekce Přerušení, zvuk a vazba na OS).
 
 ## Ovládání
 
@@ -50,7 +55,7 @@ jejich mapování na klávesnici počítače záleží na emulátoru.
 
 ## Obrazovky a mechaniky
 
-- **Úvodní obrazovka** – titulek v ANTIC mode 7 s duhovým DLI, podtitul, nápověda.
+- **Úvodní obrazovka** – velký titulek s animovanou duhou, podtitul, nápověda.
 - **Menu** – START GAME, LEVEL (1–15), SKILL (EASY / ADVANCED / EXPERT), HELP.
   EASY = prázdná studna a náhled NEXT, ADVANCED = startovní struktury cihel v každém
   levelu, EXPERT = struktury a bez náhledu NEXT.
@@ -62,33 +67,34 @@ jejich mapování na klávesnici počítače záleží na emulátoru.
   díry / nerovnost / smazané řady + náhodný šum) hraje jako průměrný hráč
   lidským tempem. Blikající nápis DEMO nad nápovědou a hláška dole. Jakýkoliv
   namapovaný herní vstup nebo START/SELECT/OPTION demo ukončí; ostatní klávesy ne.
-  AI vyhodnocuje nejvýše jednu polohu dílku za herní krok; během hledání
-  se čtou vstupy a běží čas. Kus začne padat po dokončení hledání.
-- **Herní obrazovka** – Graphics 0 (ANTIC mode 2) s vlastním display listem
-  26 řádků: studna 10×24 z tenkých čar uprostřed, kostky = plný blok, vpravo
-  NEXT (6×6 rámeček, dílek 1:1 ve spawn rotaci), LEVEL, SCORE, LINES, ROWS x/y,
-  TIME; vlevo nápověda ovládání a obtížnost (EASY / ADV. / EXPERT).
-  Zkratka ADV. se vejde do zeleného pruhu; menu a HELP uvádějí ADVANCED.
-  P0/P1 podbarvují nápovědu/panel. Aktivní
-  kostku kreslí P2 a NEXT kreslí P3 v barvě podle typu: I tyrkysová, O žlutá,
-  T fialová, S zelená, Z červená, J modrá, L oranžová (`PieceCol`). Usazené
-  kostky jsou šedé. Herní display list nemá DLI; duha patří titulku/menu.
-- **Level** – rychlost pádu podle `SpeedTab` (40 → 2 snímků na řádek) a cíl
-  v řádcích podle `TargetTab` (5, 7, 9, 11, 12 … 20). Po splnění fanfára,
-  bonus 1000 × level, studna se vyčistí a další level. V ADVANCED/EXPERT
-  začíná každý level strukturou z `Pat1`..`Pat12` (nad level 12 se vzory
+  Během hledání tahu se čtou vstupy a běží čas; kus začne padat po dokončení
+  hledání.
+- **Herní obrazovka** – 40×26 znaků systémového písma: studna 10×24 z tenkých
+  čar uprostřed, kostky = plný blok, vpravo NEXT (6×6 rámeček, dílek 1:1
+  ve spawn rotaci), LEVEL, SCORE, LINES, ROWS x/y, TIME; vlevo nápověda
+  ovládání a obtížnost (EASY / ADV. / EXPERT). Nápověda leží na zeleném pruhu,
+  panel na teplém; zkratka ADV. se do zeleného pruhu vejde, menu a HELP
+  uvádějí ADVANCED. Aktivní kostka a NEXT mají barvu podle typu: I tyrkysová,
+  O žlutá, T fialová, S zelená, Z červená, J modrá, L oranžová. Usazené
+  kostky jsou šedé.
+- **Level** – rychlost pádu 40 → 2 snímků na řádek a cíl v řádcích
+  5, 7, 9, 11, 12 … 20 (úplná tabulka je v SPEC, příloha C). Po splnění
+  fanfára, bonus 1000 × level, studna se vyčistí a další level. V ADVANCED/
+  EXPERT začíná každý level jednou z 12 struktur cihel (nad level 12 se vzory
   opakují v cyklu 7–12; v levelech 13–20 je dole jedna výplňová řada).
   Hra postupuje nejvýše do levelu 20; po jeho splnění se level 20 opakuje.
 - **Mazání řad** – plné řady 3× bliknou a zmizí se zvukem, vše nad nimi sesedne.
 - **Skóre** – 40 / 100 / 300 / 1200 × level za 1–4 řady, +1 za buňku soft dropu,
-  +2 za buňku hard dropu. Bonus za řady naskakuje postupně během blikání (24 snímků),
-  rozložený rovnoměrně bez dělení (Bresenham po jednotkách 10 bodů), na konci sedí přesně.
-  Stejně naskakuje bonus za dokončený level (1000 × level, 48 snímků), ten navíc pípá:
-  každý třetí snímek jeden snímek tónu ~960 Hz (kanál 0), jako napočet v Ghostbusters.
+  +2 za buňku hard dropu. Bonus za řady naskakuje postupně a rovnoměrně během
+  blikání (24 snímků), na konci sedí přesně. Stejně naskakuje bonus za
+  dokončený level (1000 × level, 48 snímků), ten navíc pípá: každý třetí
+  snímek jeden snímek tónu ~960 Hz, jako napočet v Ghostbusters.
 - **Game over** – když nový kus nemá kam spawnout: sestupný zvuk, studna se
   odspodu zaplní, čeká se na FIRE, nahoru, mezerník nebo START (platí i
   klávesové ekvivalenty). ESC vrací do menu; demo se vrátí samo.
-- **Zvuky** – POKEY, 4 kanály, jednoduchý sekvencer v VBI (`SoundTick`).
+- **Zvuky** – efekty POKEY na čtyřech kanálech: pohyb, rotace i odmítnutá
+  rotace, soft drop, dopad kusu, mazání řad (zvlášť tetris), fanfára,
+  game over, menu a pauza (úplný seznam je v SPEC, příloha D).
 - **Pauza** – P/START zastaví běžnou hru, odpočet i přičítání bonusu dokončení
   levelu. PAUSED bliká po 32 snímcích (DEMO po 16).
   Game over pauzu nepřijímá; přijímá potvrzení a ESC.
@@ -100,66 +106,52 @@ obrazovce vlevo dole svítí `DEV`. Klávesy ve hře: **N** = okamžitě další
 vyčistí a načte se struktura levelu), **G** = vynutit game over. Bez OPTION při startu
 klávesy nic nedělají.
 
-## Rozvržení paměti
-
-| Oblast          | Adresa        | Obsah                                   |
-|-----------------|---------------|-----------------------------------------|
-| ZP              | $80–$92       | ukazatele, dočasné proměnné, čítač snímků |
-| kód + data      | od $2000, pod $5000 | program, tabulky, `Board`/`Comp`/`PrevComp` |
-| PMG             | $5000–$57FF   | hráči P0–P3 (single-line)               |
-| herní obrazovka | $6000–$640F   | 26 řádků × 40 (mode 2), i HELP          |
-| text menu       | $6A00–$6BFF   | řádky titulní obrazovky a menu          |
-| display listy   | $7000, $7100  | hra, menu                               |
-
-`Board`, `Comp` a `PrevComp` mají každý 240 bajtů (10×24). `ClearGameScr`
-maže celých pět stránek `$6000–$64FF`, i když viditelná obrazovka končí na
-`$640F`; tento přesah musí zůstat volný. Přesné adresy kódu ověřuj po překladu
-v `tetris.lab`. Znaková sada hry je ROM na `$E000–$E3FF`.
-
-## Prototypy designu
-
-V `design/` (vlastní `make.bat`): `design.asm` (GTIA 10), `design2.asm` (mode 4 + PMG) a `design3.asm` (Graphics 0,
-vzor rozvržení); `design4.asm` ukazuje barevnou aktivní kostku a NEXT.
-Jsou to samostatné statické mockupy.
-Technická předávka podle současného zdroje je v [HANDOFF.md](HANDOFF.md).
-Aktuální instrukce pro práci v projektu jsou v [CLAUDE.md](CLAUDE.md).
-
 ## Testovací harness (`tools/`)
 
-`tools/emu.py` je headless mini-emulátor (6502 + ANTIC/GTIA/POKEY v rozsahu,
-který hra používá) v Pythonu; umí skriptovat vstupy a renderovat obrazovku do
-PNG včetně DLI/WSYNC a PMG efektů. Potřebuje Python 3 a Pillow
-(`python -m pip install Pillow`). Zápisy do registrů POKEY ukládá do
-`Machine.pokey_log`; zvuk nesyntetizuje a neemuluje celý OS ani přesné
-časování hardwaru. Potřebné chování přerušení OS nahrazuje sám.
+`tools/emu.py` s `tools/cpu6502.py` je headless mini-emulátor v Pythonu
+(6502 + ANTIC/GTIA/POKEY v rozsahu, který hra používá). Umí skriptovat vstupy
+a renderovat obrazovku do PNG včetně DLI/WSYNC a PMG efektů. Potřebuje
+Python 3 a Pillow (`python -m pip install Pillow`). Zápisy do registrů POKEY
+ukládá do `Machine.pokey_log`; zvuk nesyntetizuje a neemuluje celý OS
+ani přesné časování hardwaru, nejde o plný ani cyklově přesný emulátor.
+Potřebné chování přerušení OS nahrazuje sám. Vizuální výstup, zvuk
+a kompatibilitu s reálným hardwarem, s různými konfiguracemi emulátorů či
+s NTSC je nutné ověřovat mimo tento harness.
 
 Nejprve úspěšně přelož aktuální `tetris.xex` a `tetris.lab` výše uvedeným
 příkazem. Skripty build neprovádějí. Potom z `src/tetris`:
 
 ```powershell
+python tools/audit_tetris.py     # cilene kontroly, dukazy v JSON
+python tools/test_build.py       # rizeni obou build skriptu
 cd tools
 python emu.py 120 out.png        # 120 snímků a screenshot
 python test_game.py              # herni stavy a obrazovky
-python test_piece_pm.py          # barvy a tvary P2/P3, NEXT, AI
+python test_piece_pm.py          # barvy a tvary P2/P3, NEXT, AI, start nove hry
 python test_ui.py                # HELP, blikani pauzy, animace skore
 python test_irq.py               # preruseni pri kresleni HELP
 ```
 
-`test_game.py` kontroluje herní stavy, soulad studny s obrazovkou, pauzu,
-levely, EXPERT a návraty z obrazovek. Ukládá `out_n_*.png` včetně přehledu
-`out_n_sheet.png` do pracovního adresáře. Při úspěchu vypíše `ALL OK` a vrátí 0;
-při nesplněné podmínce skončí chybou. Obrázky doplňují tyto kontroly.
-Vývojářský režim ověřuje `audit_tetris.py`. Pro jeho skriptované zapnutí nastav
-`m.set_consol(option=True)` ještě před prvním `m.run(...)` a pak OPTION uvolni.
+- `test_game.py` prochází menu, HELP, EASY, dokončení levelu, ADVANCED,
+  EXPERT, pauzu, ESC, game over a demo. Kontroluje herní stavy, soulad studny
+  s obrazovkou a návraty z obrazovek. Ukládá `out_n_*.png` včetně přehledu
+  `out_n_sheet.png` do pracovního adresáře; obrázky doplňují kontroly.
+- Čtyři herní testy (`test_game.py`, `test_piece_pm.py`, `test_ui.py`,
+  `test_irq.py`) při úspěchu vypíšou `ALL OK` a vrátí 0, při nesplněné
+  podmínce skončí chybou.
+- `audit_tetris.py` provádí cílené kontroly kolizí, mazání řad, struktur,
+  ochrany paměti při VBI, úplných zvukových sekvencí, omezených kroků AI,
+  pauzy, vývojářského režimu a různých fází přerušení. Vypíše důkazy v JSON
+  a při zjištěných problémech vrátí kód 1.
+- `test_build.py` (unittest, při úspěchu vypíše `OK`) ověří oba build skripty
+  v dočasném adresáři, bez změny skutečných výstupů hry: zastavení po chybě
+  každého překladu hry i prototypů a argument `game`.
+
+Vlastní scénáře se píšou nad třídou `Machine` v `tools/emu.py`: `load_labels()`,
+`label()`, `run()`, `tap()`, `set_key()`, `set_stick()`, `set_consol()`
+a `screenshot()`. Vývojářský režim zapneš přes `m.set_consol(option=True)`
+ještě před prvním `m.run(...)` a pak OPTION uvolni.
 
 Generované `*.xex`, `*.lst`, `*.lab` a výstupy testů `out*.png` a `out*.wav` jsou ignorované Gitem.
 Harness používá také sousední Snake (`../snake/test_snake.py`); při změně
 sdíleného emulátoru zohledni i jeho testy.
-
-[REVIEW.md](REVIEW.md) obsahuje nálezy kontroly zdroje, provedené opravy a výsledky.
-Po úspěšném buildu lze z `src/tetris` spustit `python tools/audit_tetris.py`:
-provádí cílené kontroly, vypíše důkazy v JSON a při zjištěných problémech
-vrátí kód 1. Kontroluje také ochranu paměti při VBI, úplné zvukové sekvence,
-omezené kroky AI, vývojářský režim a různé fáze přerušení.
-`python tools/test_build.py` ověří oba build skripty včetně chyb překladače
-v dočasném adresáři, bez změny skutečných výstupů hry.

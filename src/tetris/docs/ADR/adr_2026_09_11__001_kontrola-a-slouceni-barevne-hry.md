@@ -1,17 +1,27 @@
-# Kontrola a opravy Tetrisu – 11. 9. 2026
+# Kontrola Tetrisu a sloučení oprav s barevnou hrou
 
-Revize vznikla ve větvi `feature/tetris-current-review-fixes`: slučuje
-`origin/main` na `199b92c` s dosavadními opravami z `ebe0654`.
-Barevná hra, novější HELP a animované skóre jsou zachované. Zdrojový kód
-je autorita; README, HANDOFF, CLAUDE.md a SPEC popisují tento spojený stav.
+Datum: 11. 9. 2026
 
-## Příčina návratu ke starému vzhledu
+## Co
+
+Kontrola zdroje Tetrisu, oprava jejích nálezů a sloučení oprav s poslední
+barevnou hrou. Práce vznikla ve větvi `feature/tetris-current-review-fixes`,
+která slučuje `origin/main` na `199b92c` s dosavadními opravami z `ebe0654`
+(sloučení `a782352`), a do `main` se dostala sloučením `711a9fe`. Barevná hra,
+novější HELP a animované skóre zůstaly zachované. Hra už tehdy měla přenesené
+rozvržení Graphics 0 a nový model levelů. README, HANDOFF, CLAUDE.md a SPEC
+byly k tomuto dni ověřené proti `tetris.asm` a popisovaly spojený stav.
+
+### Proč oprava nejdřív vrátila starý vzhled
 
 Předchozí opravy začaly z lokální `main` na `92c29b3`, bez ověření jejího
 vztahu ke vzdálené větvi. Po `git fetch origin` byla tato lokální větev
 2 commity napřed (opravy Snake) a 17 commitů pozadu za `origin/main`.
 Základem revize tedy byla stará šedá hra. Nešlo o ztrátu barev při merge:
 strom Tetrisu v `199b92c` odpovídal poslední barevné větvi na `5bb129b`.
+Předchozí audit navíc nesprávně prezentoval pád HELP jako nový nález aktuální
+hry, přestože novější historie tuto chybu už opravila. Od té doby pokyny
+v CLAUDE.md vyžadují kontrolu větví a upstreamu před zahájením oprav.
 
 | Funkce zachovaná v historii | Původní commit |
 |---|---|
@@ -27,11 +37,9 @@ strom Tetrisu v `199b92c` odpovídal poslední barevné větvi na `5bb129b`.
 | Samostatné prototypy a build v design/ | `5bb129b` |
 
 Paleta `tools/DefaultPAL.pal` zůstala beze změny. `PieceCol` používá původní
-hodnoty `$9A,$EE,$48,$B8,$34,$76,$1A`. Předchozí audit nesprávně prezentoval
-pád HELP jako nový nález aktuální hry: novější historie už tuto chybu opravila.
-Pokyny v CLAUDE.md nyní vyžadují kontrolu větví a upstreamu před zahájením oprav.
+hodnoty `$9A,$EE,$48,$B8,$34,$76,$1A`.
 
-## Opravy a řešení souběhu s novější hrou
+## Jak (klíčová rozhodnutí)
 
 | Oblast | Výsledné řešení | Ověření |
 |---|---|---|
@@ -45,13 +53,13 @@ Pokyny v CLAUDE.md nyní vyžadují kontrolu větví a upstreamu před zahájen�
 | Build | Hra přes make.bat, čtyři prototypy přes design/make.bat; oba končí po chybě | 5 testů, chyby každého z 5 překladů a cesty s mezerami |
 | Přesah názvu obtížnosti z P0 | Jen herní panel používá ADV.; menu a HELP zachovávají ADVANCED | Screenshot ADVANCED: celý text uvnitř zeleného pruhu |
 
-Zůstává sjednocené mazání položek menu, odstranění mrtvých dat a aserce
-rozměrů/hranice paměti. Hledání AI na prázdné ploše má nejdelší krok
-5 697 instrukcí; celkový objem hledání se podstatně nezmenšil.
-XEX po úpravě názvu obtížnosti má 10 683 bajtů. Počty instrukcí nejsou měřením
-cyklů na Atari; VBI dál obsluhuje PMG i při nezměněném textovém obrazu.
+Zůstalo sjednocené mazání položek menu, odstranění mrtvých dat a aserce
+rozměrů a hranice paměti. Hledání AI na prázdné ploše mělo nejdelší krok
+5 697 instrukcí; celkový objem hledání se podstatně nezmenšil. XEX po úpravě
+názvu obtížnosti měl 10 683 bajtů. Počty instrukcí nejsou měřením cyklů
+na Atari; VBI dál obsluhuje PMG i při nezměněném textovém obrazu.
 
-## Provedené ověření
+## Ověření
 
 - Sestavení hry a všech čtyř prototypů MADS.
 - `test_game.py`: menu, obě stránky HELP, tři obtížnosti, řady, level,
@@ -67,43 +75,20 @@ cyklů na Atari; VBI dál obsluhuje PMG i při nezměněném textovém obrazu.
   paměť, AI, DEV a pauza. Výsledek `detected_issues: []`, kód 0.
 - `test_build.py`: oba build skripty, úspěchy i selhání.
 - Kontrola screenshotů hry a všech sedmi barev s původní DefaultPAL paletou,
-  `git diff --check` a kontrola změn proti aktuálnímu origin/main.
+  `git diff --check` a kontrola změn proti tehdejšímu `origin/main`.
 
-Harness je částečný model CPU/grafiky, zvuk ověřuje zápisy POKEY.
-Tato kontrola nezahrnuje poslech a časování na skutečném Atari nebo v Altirře.
+Harness je částečný model CPU/grafiky, zvuk ověřuje zápisy POKEY. Kontrola
+nezahrnovala poslech a časování na skutečném Atari ani v Altirře.
 
-## Opakování a návrat
+## Odkazy
 
-Z adresáře Tetrisu:
-
-```powershell
-./make.bat
-./design/make.bat
-python tools/test_build.py
-python tools/audit_tetris.py
-cd tools
-python test_game.py
-python test_piece_pm.py
-python test_ui.py
-python test_irq.py
-```
-
-`feature/tetris-review-fixes` zůstává na `ebe0654` jako záloha před spojením.
-Obsahuje starou šedou hru s opravami, nikoli poslední barevnou verzi.
-Poslední barevná hra před touto revizí je v `199b92c` (také ve stromu
-`5bb129b`). Pro samostatný návrat k ní lze s uloženými změnami vytvořit větev:
-
-```powershell
-git switch -c feature/tetris-colored-baseline 199b92c
-./make.bat
-```
-
-Původní stav lokální main je dostupný v commitu `92c29b3`; předchozí feature
-větev zůstává zachovaná jako záloha. Ignorované XEX
-a labely se při změně větve samy nevrátí: vždy znovu přeložit příslušný zdroj.
-
-## Doplněk 5. 12. 2026: kostka minulé hry při startu
-
-| Oblast | Výsledné řešení | Ověření |
-|---|---|---|
-| Start hry po ESC nebo demu | Dokud hráč držel START/FIRE, byla nad prázdnou obrazovkou vidět aktivní kostka i NEXT minulé hry (v EXPERT i NEXT). `SetGameScreen` nyní skryje P2/P3 (`PcRow=$FF`, `NxHpos=0`) dřív, než zapne PMG. | `test_piece_pm.py`: ESC uprostřed pádu, přepnutí na EXPERT, START držený přes začátek hry; test spadne bez kterékoli z obou částí opravy |
+- Commity: `61b7820` (popis výchozího stavu a reprodukce nálezů), `ebe0654`
+  (opravy a regresní kontroly), `a782352` (sloučení s barevnou hrou),
+  `cf9e88e` (zkratka ADV.), `d9907b8` (ignorované výstupy a postup návratu),
+  `711a9fe` (sloučení do `main`).
+- Záloha před spojením: větev `feature/tetris-review-fixes` na `ebe0654`.
+  Obsahuje starou šedou hru s opravami, nikoli poslední barevnou verzi.
+- Poslední barevná hra před revizí: `199b92c` (také ve stromu `5bb129b`).
+  Samostatný návrat k ní (nejdřív ulož rozpracované změny):
+  `git switch -c feature/tetris-colored-baseline 199b92c`, pak `./make.bat`.
+- Původní stav lokální `main`: `92c29b3`.

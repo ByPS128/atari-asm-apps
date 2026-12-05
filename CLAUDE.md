@@ -14,7 +14,7 @@ v `CLAUDE.md` v jejich adresářích (`src/snake`, `src/tetris`) a v tom, co pop
 ## Ověřování
 
 - **Automaticky:** headless harness `src/tetris/tools/emu.py` (obraz do PNG, log zápisů do POKEY); testy a postup
-  jsou v `src/tetris/CLAUDE.md`. Harness nahrazuje jen část chování OS (přerušení), editor OS ani shadow registry
+  jsou v `src/tetris/README.md`, pravidla ověřování v `src/tetris/CLAUDE.md`. Harness nahrazuje jen část chování OS (přerušení), editor OS ani shadow registry
   neemuluje a skok do ROM mimo přerušení ukončí výjimkou, takže programy stojící na OS (`src/basics`: `PUTLIN`,
   `RTCLOK`) ověříš jen v plném emulátoru.
 - **Přechodné grafické chyby** (viditelné jen do dalšího kroku) testuj v harnessu deterministicky hned po události,

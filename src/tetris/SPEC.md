@@ -1,6 +1,6 @@
 # Zadání: Tetris pro Atari XL/XE
 
-Rekonstruováno podle `tetris.asm` dne 11. 9. 2026. Cílem je umožnit vytvoření
+Rekonstruováno podle `tetris.asm`. Cílem je umožnit vytvoření
 nové hry se stejnými pravidly, podobným tempem a stejným rozvržením obrazovek.
 Dokument obsahuje i konkrétní herní data; pro jejich použití není nutné číst
 původní assembler. Názvy původních rutin slouží pouze pro dohledání původu.
