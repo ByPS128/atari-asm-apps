@@ -107,6 +107,9 @@ znovu sestav XEX a labely; ignorované výstupy Git při checkoutu neaktualizuje
   I/O/T/S/Z/J/L: `$9A,$EE,$48,$B8,$34,$76,$1A`. Usazené buňky jsou šedé.
   `UpdatePiecePM` připraví `PcBuf` při `BoardDirty`, `DrawNext` připraví `NxBuf`.
   Do PMG RAM kopíruje data až VBI; zachovej tuto opravu vykreslování.
+  `SetGameScreen` před zapnutím PMG skryje P2/P3 (`PcRow=$FF`, `NxHpos=0`):
+  první vykreslení přijde až po `WaitRelease`, do té doby by byla vidět
+  kostka a NEXT minulé hry.
   `GameDL` nepoužívá DLI; DLI dělá pouze duhu titulku/menu.
 - `design/design3.asm` je reference rozvržení, `design/design4.asm` barevných
   kostek. `design/design.asm` (GTIA 10 + `font35.inc`) a `design/design2.asm`

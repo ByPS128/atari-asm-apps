@@ -49,6 +49,8 @@ Hra používá font z ROM, žádný z obou include souborů nenačítá.
   a barvu. `DrawNext` při `NextDirty` připraví `NxBuf`, HPOS a barvu.
   VBI teprve smaže staré řádky P2 a zkopíruje oba buffery do PMG RAM.
   Zachovat kopírování během VBI: zápis v hlavní smyčce dříve trhal barvu.
+  `SetGameScreen` před zapnutím PMG skryje P2/P3 z minulé hry, protože první
+  vykreslení nové hry přijde až po uvolnění vstupů.
 - Titulní obrazovka a menu mají samostatný `MenuDL` na `$7100` a texty od
   `$6A00`. Titulek používá mode 7, podtitul a položky mode 6, nápověda mode 2.
   DLI vykresluje duhu titulku; HELP má dvě stránky (ovládání a bodování),

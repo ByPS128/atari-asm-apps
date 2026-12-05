@@ -298,6 +298,8 @@ používají masky `$C0,$30,$0C,$03`, každý řádek buňky zabírá 8 scanlin�
 Hlavní kód připravuje 32bajtový buffer každého kusu, VBI teprve smaže stará
 data P2 a přenese nové buffery do PMG RAM. P2 zůstává viditelný při plánování
 AI i pauze, po zamknutí zmizí. V EXPERT je P3 skrytý. Herní DL nemá DLI.
+Při přepnutí na herní obrazovku skrýt P2 i P3 dřív, než se zapne PMG, aby
+do prvního vykreslení nebyl vidět dílek ani NEXT minulé hry.
 
 V demu bliká inverzí `DEMO` a dolní text
 `DEMO PLAY - MOVE STICK OR PRESS A KEY`. Inverzi přepínat po 16 snímcích;

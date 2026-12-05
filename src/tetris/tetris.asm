@@ -2510,6 +2510,12 @@ SGS_skill
         sta DlPtr
         lda #>GameDL
         sta DlPtr+1
+        ; P2/P3 skryt jeste pred zapnutim PMG: prvni RenderGame prijde az po
+        ; WaitRelease, do te doby by VBI ukazoval kostku a NEXT z minule hry
+        lda #$FF
+        sta PcRow                   ; VBI smaze stare radky P2 a HPOS da 0
+        lda #0
+        sta NxHpos
         lda #1
         sta DliModeReq
         sta PmOn

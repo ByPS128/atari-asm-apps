@@ -101,3 +101,9 @@ git switch -c feature/tetris-colored-baseline 199b92c
 Původní stav lokální main je dostupný v commitu `92c29b3`; předchozí feature
 větev zůstává zachovaná jako záloha. Ignorované XEX
 a labely se při změně větve samy nevrátí: vždy znovu přeložit příslušný zdroj.
+
+## Doplněk 5. 12. 2026: kostka minulé hry při startu
+
+| Oblast | Výsledné řešení | Ověření |
+|---|---|---|
+| Start hry po ESC nebo demu | Dokud hráč držel START/FIRE, byla nad prázdnou obrazovkou vidět aktivní kostka i NEXT minulé hry (v EXPERT i NEXT). `SetGameScreen` nyní skryje P2/P3 (`PcRow=$FF`, `NxHpos=0`) dřív, než zapne PMG. | `test_piece_pm.py`: ESC uprostřed pádu, přepnutí na EXPERT, START držený přes začátek hry; test spadne bez kterékoli z obou částí opravy |

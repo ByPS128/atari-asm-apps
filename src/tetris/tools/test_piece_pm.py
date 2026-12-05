@@ -93,4 +93,27 @@ m.mem[m.label('MenuSkill')] = 2
 m.mem[m.label('NextDirty')] = 1
 m.run(3)
 check(m.reg(0xD003) == 0, 'EXPERT skryva i hrace P3')
+
+# Nova hra nesmi ukazat kostku ani NEXT z minule hry. SetGameScreen zapina PMG,
+# ale prvni vykresleni prijde az po uvolneni START; do te doby VBI zobrazuje
+# jen to, co v PcRow/NxHpos zustalo (ESC uprostred padu, prerusene demo).
+m = Machine(seed=5); m.load_labels()
+m.run(30); m.tap(fire=True); m.run(20)
+m.tap(consol='option')                          # ADVANCED: NEXT viditelny
+m.tap(consol='start'); m.run(60)
+check(v(m, 'State') == 1 and m.reg(0xD002) != 0 and m.reg(0xD003) != 0, 'prvni hra: kostka i NEXT viditelne')
+m.tap(key=0x1C); m.run(10)                      # ESC uprostred padu -> menu
+m.tap(consol='option')                          # EXPERT: NEXT skryty
+m.set_consol(start=True)                        # START drzeny pres zacatek nove hry
+seen, bad = 0, []
+for f in range(10):
+    m.run(1)
+    if not v(m, 'PmOn'):
+        continue
+    seen += 1
+    if m.reg(0xD002) != 0 or any(m.mem[P2:P2 + 256]) or m.reg(0xD003) != 0:
+        bad.append(f)
+check(seen >= 5 and not bad, 'nova hra s drzenym START: bez kostky a NEXT z minule hry (%d snimku, chybne %s)' % (seen, bad))
+m.set_consol(); m.run(5)
+check(v(m, 'State') == 1 and m.reg(0xD002) != 0 and m.reg(0xD003) == 0, 'nova hra po uvolneni START: nova kostka, EXPERT bez NEXT')
 print('ALL OK')
