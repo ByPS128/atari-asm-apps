@@ -1,5 +1,6 @@
 ; =====================================================================
-;  TETRIS - vizualni demo designu v textovem rezimu (ANTIC mode 4 + PMG)
+;  TETRIS - drivejsi prototyp vzhledu v textovem rezimu (ANTIC mode 4 + PMG).
+;  Nepouzity navrh: hra vychazi z design3.asm (rozvrzeni) a design4.asm (barvy).
 ;  - 40x24 znaku, vlastni znakova sada (charset4.inc): kostky (plna/duta),
 ;    4px pismo ve dvou barvach, ramecky, podlaha
 ;  - steny studny = dva playeri (sprites) v sede, s cihlovym vzorem

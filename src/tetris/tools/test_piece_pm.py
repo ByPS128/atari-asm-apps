@@ -55,7 +55,7 @@ rows3 = actual_rows(P3, m)
 check(rows3 and v(m, 'NxCol') == COL[nt] and all(16 + 8*2 <= k < 16 + 8*6 for k in rows3), 'P3 = NEXT kostka uvnitr ramecku, barva podle typu')
 # hard drop -> po zamknuti kostka zmizi, po spawnu se objevi nova s barvou noveho typu
 m.tap(key=0x21); m.run(2)
-check(v(m, 'State') != 1 or v(m, 'CurType') == nt, 'po hard dropu novy kus = byvaly NEXT')
+check(v(m, 'State') == 1 and v(m, 'CurType') == nt, 'po hard dropu novy kus = byvaly NEXT')
 m.run(20)
 check(v(m, 'State') == 1 and v(m, 'PcCol') == COL[v(m, 'CurType')], 'P2 barva noveho kusu')
 

@@ -119,7 +119,17 @@ a kompatibilitu s reálným hardwarem, s různými konfiguracemi emulátorů či
 s NTSC je nutné ověřovat mimo tento harness.
 
 Nejprve úspěšně přelož aktuální `tetris.xex` a `tetris.lab` výše uvedeným
-příkazem. Skripty build neprovádějí. Potom z `src/tetris`:
+příkazem. Skripty build neprovádějí. Všechno najednou pak spustí:
+
+```powershell
+python tools/run_tests.py
+```
+
+`run_tests.py` pustí všechny testy níže, audit i `test_build.py` souběžně
+a vypíše souhrn. Za úspěch bere jen návratový kód 0 spolu se značkou úspěchu
+ve výstupu (`ALL OK`, prázdný seznam nálezů auditu, `OK` unittestu). Při chybě
+ukáže konec výstupu a vrátí 1. Když je `tetris.xex` nebo `tetris.lab` starší
+než `tetris.asm`, odmítne běžet. Jednotlivě z `src/tetris`:
 
 ```powershell
 python tools/audit_tetris.py     # cilene kontroly, dukazy v JSON
@@ -144,7 +154,8 @@ python test_spec.py              # datove tabulky v SPEC.md = data ve hre
 - Herní testy (`test_game.py`, `test_piece_pm.py`, `test_ui.py`, `test_irq.py`)
   a `test_spec.py` při úspěchu vypíšou `ALL OK` a vrátí 0, při nesplněné
   podmínce skončí chybou.
-- `audit_tetris.py` provádí cílené kontroly kolizí, mazání řad, struktur,
+- `audit_tetris.py` provádí cílené kontroly kolizí, mazání řad, bodových
+  odměn za řady i level ve všech levelech (platné BCD, přesný součet), struktur,
   ochrany paměti při VBI, úplných zvukových sekvencí, omezených kroků AI,
   pauzy, vývojářského režimu a různých fází přerušení. Vypíše důkazy v JSON
   a při zjištěných problémech vrátí kód 1.

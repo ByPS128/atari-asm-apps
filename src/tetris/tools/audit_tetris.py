@@ -125,21 +125,45 @@ for value in range(100):
     m.cpu.a, m.cpu.y = value, 0
     call(m, 'Bin2Dec')
     assert (val(m, 'tmp2'), val(m, 'tmp3')) == divmod(value, 10)
+def watch_units(units):
+    """Hook: AddUnits smi dostat nejvyse 99 jednotek (desitky jdou do BCD jako jedna cislice)."""
+    def hook(m, n):
+        if m.cpu.pc == m.label('AddUnits'):
+            units.append(m.cpu.a)
+    return hook
+
+
 for level in range(1, 21):
     for count in range(1, 5):
         m = fresh()
         put(m, 'Level', level)
         put(m, 'FullCnt', count)
         call(m, 'StartClearScore')
+        units = []
         for frame in range(24):
-            call(m, 'ScoreTick')
+            call(m, 'ScoreTick', watch_units(units))
             assert all((v & 15) < 10 and (v >> 4) < 10 for v in m.mem[m.label('Score'):m.label('Score')+3]), ('invalid BCD', level, count, frame)
+        assert max(units) < 100, ('AddUnits got 100+ units', level, count, max(units))
         assert m.mem[m.label('ScoreRem'):m.label('ScoreRem')+2] == bytes(2)
         call(m, 'ScoreLines')
         a = m.label('Score')
         assert bcd(m.mem[a:a+3]) == [0, 40, 100, 300, 1200][count]*level
         assert val(m, 'RowsInLevel') == count
-RESULT['decimal_and_score'] = '100 conversions and 80 line awards OK'
+# Level bonus 1000 x level over 48 frames, as started by LevelDoneSeq.
+for level in range(1, 21):
+    m = fresh()
+    put(m, 'Level', level)
+    m.cpu.a, m.cpu.y = 100, 48
+    call(m, 'StartScoreAnim')
+    units = []
+    for frame in range(48):
+        call(m, 'ScoreTick', watch_units(units))
+        assert all((v & 15) < 10 and (v >> 4) < 10 for v in m.mem[m.label('Score'):m.label('Score')+3]), ('invalid BCD', level, 'bonus', frame)
+    assert max(units) < 100, ('AddUnits got 100+ units', level, 'bonus', max(units))
+    assert m.mem[m.label('ScoreRem'):m.label('ScoreRem')+2] == bytes(2)
+    a = m.label('Score')
+    assert bcd(m.mem[a:a+3]) == 1000*level, ('level bonus', level, bcd(m.mem[a:a+3]))
+RESULT['decimal_and_score'] = '100 conversions, 80 line awards and 20 level bonuses OK, AddUnits below 100 units'
 
 # Compare removal of arbitrary row combinations against a simple reference.
 rng = random.Random(67)

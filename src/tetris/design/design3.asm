@@ -1,7 +1,8 @@
 ; =====================================================================
-;  TETRIS - vizualni demo designu v Graphics 0 (ANTIC mode 2, ROM znakova sada)
-;  Jednobarevne, vse z grafickych znaku ATASCII (rohy, cary, pulbloky, symboly).
-;  Kostky = plny blok 8x8, studna z tenkych car (jako ramecek NEXT).
+;  TETRIS - prototyp vzhledu v Graphics 0 (ANTIC mode 2, ROM znakova sada),
+;  vzor rozvrzeni hry. Text je jednobarevny, pruhy napovedy, panelu a studny
+;  barvi hraci PMG (PRIOR=1). Kostky = plny blok 8x8, studna a ramecek NEXT
+;  z tenkych car grafickych znaku ATASCII.
 ;  Build:  mads design3.asm -o:design3.xex
 ; =====================================================================
 DMACTL   = $D400
@@ -41,7 +42,7 @@ G_DIA    = $60             ; karo
 G_IDIA   = $E0             ; inverzni karo
 G_CROSS  = $53             ; kriz
 G_ICROSS = $D3             ; inverzni kriz
-G_RHALF  = $42             ; prava polovina bloku
+G_RHALF  = $42             ; svisla cara u praveho okraje (2 px)
 G_LHALF  = $59             ; leva polovina bloku
 G_UHALF  = $D5             ; horni polovina bloku (inverzni dolni pulblok)
 G_TL     = $51             ; rohy a cary ramecku
@@ -126,11 +127,12 @@ Vbi
         sta PRIOR
         lda #0
         sta COLBK                   ; cerny okraj
-        sta COLPF2                  ; cerne pozadi (radek 0; dalsi radky prebarvuje DLI)
+        sta COLPF2                  ; cerne pozadi; pruhy barvi hraci, DLI se nepouziva
         lda #$0C                    ; jas textu
         sta COLPF1
-        ; barvy playeru: lum 0 = pozadi pruhu zustane cerne, text dostane odstin
-        lda #$B0                    ; napoveda vlevo: tyrkysova
+        ; barvy playeru: jas 0 = tmavy podklad pruhu v odstinu hrace, svitici
+        ; pixely textu dostanou odstin hrace a jas COLPF1
+        lda #$B0                    ; napoveda vlevo: zelena
         sta COLPM0
         lda #$20                    ; panel vpravo: oranzova
         sta COLPM0+1
@@ -153,7 +155,7 @@ Vbi
         sta SIZEP0+3
         jmp XITVBV
 
-; PMG: P0 radky 2..22 (napoveda), P1 radky 8..23 (panel), P2/P3 radky 0..23 (steny)
+; PMG: P0 radky 1..23 (napoveda), P1 radky 8..23 (panel), P2/P3 radky 0..24 (studna vcetne dna)
 InitPMG
         ldy #0
         tya
@@ -216,7 +218,7 @@ DM_w    stx tmp
         inx
         cpx #WELL_H
         bne DM_w
-        ; dno (radek 21): vodorovna cara s rohy
+        ; dno (radek 24 = WELL_H): vodorovna cara s rohy
         ldx #WELL_COL
         lda #G_HLINE
 DM_f    sta SCREEN+WELL_H*40,x

@@ -18,7 +18,7 @@
 ;            dolu = soft drop, MEZERNIK = hard drop, ESC = opustit hru,
 ;            P nebo START = pauza. V menu: SELECT = level, OPTION = skill.
 ;
-;  Build:  mads tetris.asm -o:tetris.xex   (viz make.bat)
+;  Build:  mads tetris.asm -o:tetris.xex -t:tetris.lab   (viz make.bat)
 ; =====================================================================
 
 ; ---------------------------------------------------------------------
@@ -1893,7 +1893,8 @@ ScoreLines
 
 ; ---------------------------------------------------------------------
 ;  Animace skore: bonus (rady behem blikani FLASH_LEN snimku, level BONUS_LEN snimku)
-;  se pricita postupne. N = jednotek po 10 bodech (binarne, max 1800).
+;  se pricita postupne. N = jednotek po 10 bodech (binarne, max 2400 = tetris
+;  v levelu 20).
 ;  Rozlozeni bez deleni (Bresenham): kazdy snimek ScoreAcc += N a za kazdych
 ;  ScoreLen v akumulatoru se pricte 1 jednotka -> po ScoreLen snimcich presne N,
 ;  rovnomerne i pro male bonusy (40 bodu = 4 dily po 6 snimcich). Bonus za level
@@ -1930,7 +1931,7 @@ SCS_1   dex
         sta ScoreRem+1
         rts
 
-; jeden snimek blikani: ScoreAcc += N, pricist ScoreAcc / FLASH_LEN jednotek
+; jeden snimek animace: ScoreAcc += N, pricist ScoreAcc / ScoreLen jednotek
 ScoreTick
         lda ScoreRem
         ora ScoreRem+1
@@ -1956,7 +1957,14 @@ ST_d    lda ScoreAcc
         bne ST_d
 ST_add  txa
         beq ST_snd
+        cmp #100                    ; AddUnits bere nejvyse 99 jednotek; tetris v levelu 20
+        bcc ST_one                  ; dava 100 za snimek -> 99 + zbytek (X AddUnits nemeni)
+        lda #99
         jsr AddUnits
+        txa
+        sec
+        sbc #99
+ST_one  jsr AddUnits
 ST_snd  lda ScoreBeep               ; pipani: kazdy treti snimek 1 snimek tonu (kanal 0)
         beq ST_none
         lda ScoreRem
@@ -3334,7 +3342,7 @@ SfxChan .byte 0,0,1,1,2,2,2,3,2,0,0,1,0
 SfxLo   .byte <SdMove,<SdRot,<SdDrop,<SdSoft,<SdLine,<SdTetris,<SdFanf1,<SdFanf2,<SdOver,<SdMenu,<SdSelect,<SdPause,<SdNoRot
 SfxHi   .byte >SdMove,>SdRot,>SdDrop,>SdSoft,>SdLine,>SdTetris,>SdFanf1,>SdFanf2,>SdOver,>SdMenu,>SdSelect,>SdPause,>SdNoRot
 
-; data: AUDF, AUDC, delka (snimky); delka 0 = konec
+; data: AUDF, AUDC, delka; ton zni delka+1 snimku (tiku VBI), delka 0 = konec
 SdMove   .byte $40,$A4,2, 0,0,0
 SdRot    .byte $30,$A6,2, $20,$A6,2, 0,0,0
 SdNoRot  .byte $80,$C4,3, 0,0,0

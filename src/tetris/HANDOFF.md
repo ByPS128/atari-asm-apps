@@ -137,6 +137,9 @@ ESC z obou vrací přímo do menu.
   přesně.
   `ScoreLines` po odstranění řad aktualizuje jen počítadla řad a `ValuesDirty`;
   `AddScore` příznak nastavuje při každém přírůstku. `ScoreFlush` doplatí zbytek.
+  `AddUnits` přičte nejvýše 99 jednotek na volání (desítky jdou do BCD jako
+  jedna číslice); větší přírůstek za snímek (100 u tetrisu v levelu 20)
+  `ScoreTick` rozdělí na dvě volání.
   Jen levelový bonus pípá: `ScoreTick` zapisuje `$21/$A8` na kanál 0,
   jeden snímek tónu každé tři snímky, na konci jej umlčí. Při `AUDCTL=0`
   (hodiny 64 kHz) je to čistý tón 63 337 / (2 × 34) ≈ 931 Hz na PAL.

@@ -49,14 +49,12 @@ Příkazy buildu a testů, co který test kontroluje a model harnessu popisuje
 - Před ověřováním změny assembleru úspěšně sestav aktuální XEX i labely
   (`mads tetris.asm -o:tetris.xex -t:tetris.lab` nebo `./make.bat`).
   Harness sám nepřekládá a staré výstupy neověřují nový kód.
-- Po každé změně kódu (hra, build i harness) spusť z `tools` `test_game.py`.
-  Po změně hry spusť také `test_piece_pm.py`, `test_ui.py`, `test_irq.py`
-  a `test_spec.py` a z `src/tetris` audit `python tools/audit_tetris.py` (včetně DEV
-  a zvukového sekvenceru). Po změně vzhledu zkontroluj také relevantní obrázky
-  `out_n_*.png`. Audit není náhradou za všechny přejímací scénáře.
+- Po každé změně kódu hry, buildu, harnessu, testů nebo `SPEC.md` spusť
+  `python tools/run_tests.py`: pustí všechny testy, audit (včetně DEV
+  a zvukového sekvenceru) i `test_build.py`. Po změně vzhledu zkontroluj také
+  relevantní obrázky `out_n_*.png`. Testy ani audit nenahrazují všechny
+  přejímací scénáře.
 - Opravu nálezu zapiš do ADR a zachovej odpovídající regresní ověření.
-- Po změně buildu spusť `python tools/test_build.py`, po změně `SPEC.md`
-  z `tools` `python test_spec.py`.
 - Harness nenahrazuje kontrolu obrazu, zvuku a časování na Atari nebo
   v plném emulátoru (postup je v kořenovém `CLAUDE.md`). Hra počítá s PAL 50 Hz.
 - `tools/emu.py` a `tools/cpu6502.py` využívá i `../snake/test_snake.py`.

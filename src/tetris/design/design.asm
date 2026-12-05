@@ -1,6 +1,6 @@
 ; =====================================================================
-;  TETRIS - vizualni demo noveho designu herni obrazovky (staticky mockup)
-;  Slouzi k doladeni designu, nez se prepracuje tetris.asm.
+;  TETRIS - drivejsi prototyp vzhledu herni obrazovky (staticky mockup).
+;  Nepouzity navrh: hra vychazi z design3.asm (rozvrzeni) a design4.asm (barvy).
 ;  Cela obrazovka = ANTIC F + GTIA mode 10 (80 px x 176 scanlines), bez textovych
 ;  radku. Texty jsou "chunky" pismo 3x5 (bod = 1 GTIA px x 2 scanlines).
 ;  Build:  mads design.asm -o:design.xex

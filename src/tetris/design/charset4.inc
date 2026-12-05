@@ -1,4 +1,6 @@
-; charset pro ANTIC mode 4 (generovano skriptem v design2.asm hlavicce)
+; charset pro ANTIC mode 4 prototypu design2.asm (generator v repu neni):
+; 0 mezera, 1-39 pismo barvou PF0, 40-79 totez barvou PF1, 80-87 ramecek,
+; 90-95 kostky plna/duta pro PF0..PF2, 96 podlaha
 Charset4
         .byte $00,$00,$00,$00,$00,$00,$00,$00
         .byte $00,$54,$44,$44,$44,$44,$44,$54

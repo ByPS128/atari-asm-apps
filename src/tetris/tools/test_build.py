@@ -22,7 +22,10 @@ class BuildTest(unittest.TestCase):
                 'if "%~1"=="%TETRIS_FAIL_TARGET%" exit /b 7\n'
                 'exit /b 0\n', encoding='ascii')
             log = root / 'calls.txt'
-            env = dict(os.environ, TETRIS_BUILD_LOG=str(log), TETRIS_FAIL_TARGET=failure)
+            # Atrapa na zacatku PATH: s NoDefaultCurrentDirectoryInExePath (napr. Claude Code)
+            # cmd nehleda programy v aktualnim adresari a zavolal by skutecny MADS.
+            env = dict(os.environ, TETRIS_BUILD_LOG=str(log), TETRIS_FAIL_TARGET=failure,
+                       PATH=str(root) + os.pathsep + os.environ.get('PATH', ''))
             # cmd.exe needs its own quoting, not Python's CRT list quoting.
             result = subprocess.run(
                 f'cmd.exe /d /s /c ""{root / "make.bat"}" {mode}"',
