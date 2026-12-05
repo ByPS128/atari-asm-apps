@@ -1,9 +1,9 @@
 ; =====================================================================
 ;  TETRIS pro Atari XL/XE (6502, MADS assembler)
 ;
-;  - Uvodni obrazovka + menu (start, level, EASY/ADVANCED/EXPERT)
-;  - Po ~15 s necinnosti v menu se spusti DEMO (AI simuluje prumerneho
-;    hrace); mapovany vstup (joystick, klavesa, START/SELECT/OPTION)
+;  - Uvodni obrazovka + menu (start, level, EASY/ADVANCED/EXPERT, help, demo)
+;  - Po ~15 s necinnosti v menu nebo volbou DEMO se spusti DEMO (AI simuluje
+;    prumerneho hrace); mapovany vstup (joystick, klavesa, START/SELECT/OPTION)
 ;    demo ukonci a vrati se do menu.
 ;  - Herni obrazovka: Graphics 0 (ANTIC mode 2) s vlastnim display listem
 ;    26 radku, studna 10x24 z tenkych car, kostky = plny blok, panel vpravo
@@ -83,6 +83,7 @@ MENU_IT0   = MENUSCR+$40   ; mode 6 polozky menu
 MENU_IT1   = MENUSCR+$60
 MENU_IT2   = MENUSCR+$80
 MENU_IT3   = MENUSCR+$A0
+MENU_IT4   = MENUSCR+$C0
 MENU_H0    = MENUSCR+$100  ; mode 2 (40 B) napoveda
 MENU_H1    = MENUSCR+$128
 MENU_H2    = MENUSCR+$150
@@ -512,6 +513,7 @@ TxtItem0  dta d'START GAME',$FF
 TxtItem1  dta d'LEVEL',$FF
 TxtItem2  dta d'SKILL',$FF
 TxtItem3  dta d'HELP',$FF
+TxtItem4  dta d'DEMO',$FF
 TxtSkill0 dta d'EASY    ',$FF
 TxtSkill1 dta d'ADVANCED',$FF
 TxtSkillAdvHud dta d'ADV.',$FF
@@ -752,7 +754,7 @@ MS_go   lda InNew
         beq MS_1
         dec MenuSel
         bpl MS_snd
-        lda #3
+        lda #4                      ; z prvni polozky na posledni (DEMO)
         sta MenuSel
 MS_snd  SFX SFX_MENU
 MS_1    lda InNew
@@ -760,7 +762,7 @@ MS_1    lda InNew
         beq MS_2
         inc MenuSel
         lda MenuSel
-        cmp #4
+        cmp #5                      ; 5 polozek: START GAME, LEVEL, SKILL, HELP, DEMO
         bcc MS_snd2
         lda #0
         sta MenuSel
@@ -778,11 +780,16 @@ MS_4    lda InNew
         beq MS_5
         lda MenuSel
         beq MS_start
+        cmp #4
+        beq MS_pickdemo
         cmp #3
         bne MS_adj
         SFX SFX_SELECT
         jsr HelpScreen
         jmp MS_restart
+MS_pickdemo
+        SFX SFX_SELECT              ; DEMO zvolene v menu = stejne jako po necinnosti
+        jmp MS_demo
 MS_adj  jsr MenuAdjUp
 MS_5    lda ConsNew
         and #CS_START
@@ -908,6 +915,10 @@ DrawMenuItems
         jsr MenuItemColor
         jsr ClearMenuItem
         PUTS MENU_IT3+3, TxtItem3
+        ldx #4
+        jsr MenuItemColor
+        jsr ClearMenuItem
+        PUTS MENU_IT4+3, TxtItem4
         ; sipka na vybranou polozku (blika)
         lda FrameCnt
         and #$08
@@ -918,7 +929,11 @@ DrawMenuItems
         beq DMI_a1
         cmp #2
         beq DMI_a2
-        PUTS MENU_IT3+1, TxtArrow
+        cmp #3
+        beq DMI_a3
+        PUTS MENU_IT4+1, TxtArrow
+        rts
+DMI_a3  PUTS MENU_IT3+1, TxtArrow
         rts
 DMI_a2  PUTS MENU_IT2+1, TxtArrow
         rts
@@ -937,7 +952,7 @@ MenuItemColor
 MIC_s   sta TxtOr
         rts
 
-; X = polozka 0..3, TxtOr zustava beze zmeny
+; X = polozka 0..4, TxtOr zustava beze zmeny
 ClearMenuItem
         lda MenuItemLo,x
         sta ptr2
@@ -949,8 +964,8 @@ CMI_l   sta (ptr2),y
         dey
         bpl CMI_l
         rts
-MenuItemLo .byte <MENU_IT0,<MENU_IT1,<MENU_IT2,<MENU_IT3
-MenuItemHi .byte >MENU_IT0,>MENU_IT1,>MENU_IT2,>MENU_IT3
+MenuItemLo .byte <MENU_IT0,<MENU_IT1,<MENU_IT2,<MENU_IT3,<MENU_IT4
+MenuItemHi .byte >MENU_IT0,>MENU_IT1,>MENU_IT2,>MENU_IT3,>MENU_IT4
 
 ; ---------------------------------------------------------------------
 ;  HELP obrazovka, 2 stranky (pouziva herni DL bez PMG); libovolny vstup
@@ -3541,6 +3556,9 @@ MenuDL
         .byte $70
         .byte $46
         dta a(MENU_IT3)
+        .byte $70
+        .byte $46
+        dta a(MENU_IT4)
         .byte $70
         .byte $42
         dta a(MENU_H0)

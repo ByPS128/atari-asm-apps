@@ -43,6 +43,24 @@ check('TETRIS - HELP' in m.text_rows(0x6000, 26)[1], 'help: znovu strana 1')
 m.tap(key=0x1C); m.run(10)
 check(m.mem[0xD403] != 0x70, 'help: ESC ze strany 1 rovnou do menu')
 
+# Menu: polozka DEMO na konci, FIRE ji spusti, vstup demo ukonci a vrati menu na START GAME
+m = Machine(seed=5); m.load_labels()
+m.run(30); m.tap(fire=True); m.run(20)
+sel = lambda: m.mem[m.label('MenuSel')]
+check(m.text_rows(m.label('MENUSCR') + 0xC0, 1, 20)[0].strip() == 'DEMO', 'menu: posledni polozka DEMO')
+m.tap(stick='up'); m.run(2)
+check(sel() == 4, 'menu: nahoru ze START GAME na DEMO')
+m.tap(stick='down'); m.run(2)
+check(sel() == 0, 'menu: dolu z DEMO zpet na START GAME')
+for _ in range(4): m.tap(stick='down'); m.run(2)
+check(sel() == 4, 'menu: ctyrikrat dolu = DEMO')
+m.tap(fire=True); m.run(30)
+check(m.mem[m.label('Demo')] == 1 and m.mem[0xD403] == 0x70, 'menu: FIRE na DEMO spusti demo')
+m.run(300)
+check(m.mem[m.label('Demo')] == 1 and m.mem[0xD403] == 0x70, 'menu: demo bezi i po 300 snimcich')
+m.tap(key=0x21); m.run(10)
+check(m.mem[0xD403] == m.mem[m.label('DlPtr') + 1] != 0x70 and sel() == 0, 'menu: vstup ukonci demo, vyber na START GAME')
+
 # skore roste postupne behem blikani smazane rady a na konci sedi presne
 def score(m):
     b = m.label('Score'); return int('%02x%02x%02x' % (m.mem[b+2], m.mem[b+1], m.mem[b]))

@@ -32,7 +32,7 @@ asercemi; obraz a zvuk ověřit také v plném emulátoru nebo na Atari.
 flowchart LR
     T[Titulní obrazovka] -->|herní vstup nebo konzolové tlačítko| M[Menu]
     T -->|750 snímků nečinnosti| D[Demo]
-    M -->|750 snímků nečinnosti| D
+    M -->|750 snímků nečinnosti nebo DEMO| D
     M -->|HELP| H[Nápověda]
     H -->|další namapovaný vstup| H2[Bodování]
     H -->|ESC| M
@@ -64,14 +64,15 @@ nebo START/SELECT/OPTION, přestože výzva jmenuje jen START/FIRE.
 
 ### Menu
 
-Čtyři položky v pořadí `START GAME`, `LEVEL`, `SKILL`, `HELP`.
+Pět položek v pořadí `START GAME`, `LEVEL`, `SKILL`, `HELP`, `DEMO`.
 Výchozí volba je START GAME, level 1, obtížnost EASY. Level a obtížnost
 zůstávají zachované při návratu do menu; výběr položky se při návratu ze hry
-vrací na START GAME. Po návratu z HELP zůstává vybrané HELP.
+i z dema vrací na START GAME. Po návratu z HELP zůstává vybrané HELP.
 
 Nahoru/dolů posouvá výběr s přechodem mezi poslední a první položkou.
 Vlevo/vpravo snižuje/zvyšuje LEVEL nebo cykluje SKILL na právě vybrané položce.
-FIRE spustí START GAME, otevře HELP nebo zvýší zvolenou hodnotu.
+FIRE spustí START GAME, otevře HELP, na DEMO spustí demo (kapitola 10)
+nebo zvýší zvolenou hodnotu.
 START spustí hru z libovolné položky. SELECT vždy zvýší level, OPTION vždy
 přepne obtížnost. Běžně lze vybrat 1–15, přechody přes hranice jsou cyklické.
 Zvolená položka je světlá, ostatní zelené; u vybrané bliká šipka `>` po 8 snímcích.
@@ -311,7 +312,7 @@ klávesu, ale skutečné přerušení se řídí mapováním z kapitoly 3.
 Použít samostatný display list. Horní pás má 24 prázdných scanlinů,
 titulek mode 7 je 16 scanlinů vysoký, 20 znaků široký; `TETRIS` začíná na
 sloupci 7. Po osmi prázdných scanlinech následuje mode 6 podtitulek od sloupce 0.
-Po 16 prázdných scanlinech jsou čtyři mode 6 položky menu oddělené osmi
+Po 16 prázdných scanlinech je pět mode 6 položek menu oddělených osmi
 prázdnými scanliny. Text položek začíná na sloupci 3, hodnoty na sloupci 12,
 šipka na sloupci 1. Potom čtyři řádky mode 2 nápovědy a závěrečný text.
 
@@ -327,6 +328,7 @@ posouvat po 2 snímcích s cyklem 32 barev. Po titulku obnovit běžnou barvu.
 Na titulní obrazovce a v menu počítat nečinnost. Každý držený namapovaný
 vstup či konzolové tlačítko odpočet nuluje. Po 750 snímcích spustit novou
 hru se zvoleným levelem/obtížností řízenou AI, s nulovým skóre a časem.
+Stejně se demo spustí volbou DEMO v menu.
 Před krokem AI zkontrolovat skutečný uživatelský vstup; při jeho výskytu
 demo okamžitě opustit. Demo hraje podle stejných pravidel jako člověk.
 
@@ -426,7 +428,7 @@ referenčnímu zdroji.
 
 | ID | Příprava a akce | Očekávaný výsledek |
 |---|---|---|
-| A01 | Spustit XEX, potvrdit úvod | Menu se čtyřmi položkami, level 01/EASY, bez okamžitého spuštění hry týmž stiskem |
+| A01 | Spustit XEX, potvrdit úvod | Menu s pěti položkami, level 01/EASY, bez okamžitého spuštění hry týmž stiskem |
 | A02 | Projít menu, měnit obě hodnoty přes hranice | Cyklický výběr 1–15 a EASY/ADVANCED/EXPERT, START vždy spustí hru |
 | A03 | Otevřít HELP, listovat, vyzkoušet ESC z obou stran | Dvě čitelné stránky bez PMG, druhá o bodování; návrat do menu s vybraným HELP |
 | A04 | Spustit EASY | Prázdných 10×24 usazených buněk, aktivní dílek, NEXT, ROWS 00/05, nulové LINES |
@@ -453,6 +455,7 @@ referenčnímu zdroji.
 | A25 | Opakovaně vykreslit nezměněný herní stav | Žádné zápisy do textové obrazovky; po změně kusu, skóre nebo zprávy jsou příslušné části aktualizované, PMG dál obsluhuje VBI |
 | A26 | Všech 7 typů a 28 rotací; pohyb, pád, lock, plánování AI | Správný tvar a barva aktivní kostky i NEXT, žádný šedý pruh studny, po locku šedé usazené buňky |
 | A27 | Pozorovat bonus za řadu a level | Řada 40 bodů přibývá na snímcích 6/12/18/24 bez pípání napočtu; levelový bonus doběhne za 48 snímků s pípáním po třech |
+| A28 | V menu vybrat DEMO (i nahoru ze START GAME) a potvrdit FIRE | Spustí se demo se zvoleným levelem/obtížností, potvrzovací stisk je neukončí; mapovaný vstup vrátí menu na START GAME |
 
 U krokových testů oddělit počet VBI od vykreslení screenshotu; referenční
 harness při `screenshot()` provede další snímek. Náhodný generátor pro

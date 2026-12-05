@@ -87,6 +87,8 @@ přeloženém `tetris.lab`.
 
 Titulní obrazovka a menu mají samostatný `MenuDL` na `$7100` a texty od
 `$6A00`. Titulek používá mode 7, podtitul a položky mode 6, nápověda mode 2.
+Menu má pět položek (`MENU_IT0`–`MENU_IT4`: START GAME, LEVEL, SKILL, HELP,
+DEMO); `MenuSel` je index vybrané položky.
 DLI vykresluje duhu titulku. HELP má dvě
 stránky (ovládání a bodování), používá herní textovou obrazovku bez PMG.
 ESC z obou vrací přímo do menu.
@@ -153,8 +155,9 @@ ESC z obou vrací přímo do menu.
 
 - `ReadInputs` čte přímo `PORTA`, `TRIG0`, `CONSOL` a `SKSTAT`/`KBCODE`
   a vytváří držené a nově stisknuté vstupy; náhodu hra bere z `RANDOM`.
-- Demo začíná po 750 snímcích nečinnosti na titulní obrazovce nebo v menu,
-  používá zvolený level a obtížnost. `AiPlan` zahájí hledání,
+- Demo začíná po 750 snímcích nečinnosti na titulní obrazovce nebo v menu
+  nebo volbou DEMO v menu (`MenuScreen` v obou případech vrátí A=1), používá
+  zvolený level a obtížnost. `AiPlan` zahájí hledání,
   `AiPlanStep`/`Evaluate` hodnotí výšky, díry, nerovnost a plné řady
   s náhodným šumem, `AiStep` simuluje vstupy. `StPlan` vyhodnotí nejvýše
   jednoho kandidáta za krok; `AiSearchX/Rot` přežijí vykreslování, které

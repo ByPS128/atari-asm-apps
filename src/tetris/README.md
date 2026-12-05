@@ -48,7 +48,7 @@ HANDOFF (sekce Přerušení, zvuk a vazba na OS).
 | menu: level / skill  | vlevo / vpravo  | SELECT / OPTION       |
 
 V menu se nahoru/dolů vybírá položka, vlevo/vpravo mění její hodnota a FIRE
-ji aktivuje (u LEVEL/SKILL zvýší hodnotu). START spustí hru z libovolné položky;
+ji aktivuje (u LEVEL/SKILL zvýší hodnotu, u DEMO spustí demo). START spustí hru z libovolné položky;
 SELECT zvýší level a OPTION přepne obtížnost. Klávesy Z a RETURN odpovídají
 FIRE, X odpovídá směru nahoru. Názvy šipek označují vstupy Atari;
 jejich mapování na klávesnici počítače záleží na emulátoru.
@@ -56,14 +56,14 @@ jejich mapování na klávesnici počítače záleží na emulátoru.
 ## Obrazovky a mechaniky
 
 - **Úvodní obrazovka** – velký titulek s animovanou duhou, podtitul, nápověda.
-- **Menu** – START GAME, LEVEL (1–15), SKILL (EASY / ADVANCED / EXPERT), HELP.
+- **Menu** – START GAME, LEVEL (1–15), SKILL (EASY / ADVANCED / EXPERT), HELP, DEMO.
   EASY = prázdná studna a náhled NEXT, ADVANCED = startovní struktury cihel v každém
   levelu, EXPERT = struktury a bez náhledu NEXT.
 - **HELP** – dvě stránky: obtížnosti, levely a ovládání; poté bodování.
   Namapovaný herní vstup nebo START/SELECT/OPTION přejde dál, ze druhé stránky
   do menu. ESC vrací do menu z kterékoli stránky.
 - **Demo** – po 750 snímcích (~15 s na PAL) nečinnosti na titulní obrazovce
-  nebo v menu se spustí demo: AI (heuristika výška /
+  nebo v menu, případně volbou DEMO v menu, se spustí demo: AI (heuristika výška /
   díry / nerovnost / smazané řady + náhodný šum) hraje jako průměrný hráč
   lidským tempem. Blikající nápis DEMO nad nápovědou a hláška dole. Jakýkoliv
   namapovaný herní vstup nebo START/SELECT/OPTION demo ukončí; ostatní klávesy ne.
